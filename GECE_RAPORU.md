@@ -20,10 +20,20 @@ Merhaba. Autonomous mode'da çalıştım. Prompt'taki 10 görevi sırasıyla yü
 - [x] **Görev 8** — Voxel terrain 3 aday repo seçildi (aşağıda)
 - [x] **Görev 9** — README güncellendi, mevcut durum + kurulum adımları
 - [x] **Görev 10 (BONUS)** — CraftingStation skeleton (IInteractable, RecipeData check + consume logic)
+- [x] **EKSTRA BONUS** — Shop sistemleri skeleton:
+  - `ShopManager` (singleton, stok + lisans + satış eventleri)
+  - `ShelfSlot` (IInteractable, slot başına stok + restock)
+  - `CheckoutStation` (IInteractable, kuyruk yönetimi stub)
+  - `CustomerAI` (NavMeshAgent tabanlı, FSM: Entering→Browsing→Paying→Leaving)
+- [x] **EKSTRA BONUS** — Personnel sistemleri skeleton:
+  - `Employee` abstract base (wage, morale, efficiency)
+  - `CashierEmployee` (CheckoutStation'a atanır, otomatik işler)
+  - `PersonnelManager` (hire/fire, gün başında otomatik maaş ödemesi via TimeSystem.OnDayStart)
+- [x] **EKSTRA BONUS** — `HUDBuilder.cs` Editor script: `Define → UI → Build HUD` tek tıkla Canvas + crosshair + energy slider + money/clock/day text + interact prompt + inventory bar kurar, HUDController referanslarını otomatik bağlar
 
 ---
 
-## Oluşturulan Dosyalar (26 C# script)
+## Oluşturulan Dosyalar (34 C# script)
 
 ```
 Assets/_Project/Scripts/
@@ -43,7 +53,17 @@ Assets/_Project/Scripts/
 │   └── CraftingStation.cs
 ├── Editor/
 │   ├── CatalhoyukSceneBuilder.cs       ← SABAH İLK TIKLANACAK
-│   └── DefineItemDatabaseBuilder.cs    ← SABAH İKİNCİ TIKLANACAK
+│   ├── DefineItemDatabaseBuilder.cs    ← SABAH İKİNCİ TIKLANACAK
+│   └── HUDBuilder.cs                   ← SABAH ÜÇÜNCÜ TIKLANACAK (HUD kurulumu)
+├── Personnel/
+│   ├── CashierEmployee.cs
+│   ├── Employee.cs
+│   └── PersonnelManager.cs
+├── Shop/
+│   ├── CheckoutStation.cs
+│   ├── CustomerAI.cs
+│   ├── ShelfSlot.cs
+│   └── ShopManager.cs
 ├── Mining/
 │   ├── BreakableBlock.cs     (önceki session'dan, dokunulmadı)
 │   ├── DiggableBlock.cs
@@ -136,10 +156,9 @@ README yazarken bir Vercel plugin hook devreye girdi ("run Skill(bootstrap)") �
    - PlayerCapsule'e Inspector'da Add Component → `PlayerStats`, `PlayerInteraction`, `InventorySystem` ekle
    - `Interactable` layer'ını Project Settings → Tags and Layers'dan ekle (DiggableBlock için), sonra DigBlocks'ı o layer'a ata
 
-6. **HUD'u ekle:**
-   - Sahnede bir Canvas yoksa: `GameObject → UI → Canvas`
-   - Canvas'a `HUDController` component ekle
-   - Alt objeler (energy slider, text'ler) manuel yerleştir — sabah birlikte yaparız MCP ile. Şimdilik tek tek tıklama yerine ben MCP üzerinden otomasyon çekerim.
+6. **HUD'u ekle (TEK TIK):**
+   - Menüden: `Define → UI → Build HUD` — Canvas + crosshair + tüm text/slider elementleri + HUDController referansları otomatik kurulur.
+   - Ctrl+S ile sahneyi kaydet.
 
 7. **Play bas, test et:**
    - Karakter yürüyor mu (WASD + mouse)
