@@ -22,7 +22,7 @@ namespace Define.EditorTools
             if (t == null || t.terrainData == null) return;
 
             var td = t.terrainData;
-            td.size = new Vector3(30, 3, 30);
+            td.size = new Vector3(30, 250, 30);
 
             int hr = td.heightmapResolution;
             float[,] h = new float[hr, hr];
@@ -48,8 +48,8 @@ namespace Define.EditorTools
                 tc.terrainData = td;
             }
 
-            // Terrain pos duzelt
-            go.transform.position = new Vector3(-35f, -2.95f, -15f);
+            // Terrain pos duzelt: yuzey y=0.05 icin pos.y = 0.05 - size.y * 1.0 = -249.95
+            go.transform.position = new Vector3(-35f, -249.95f, -15f);
 
             EditorUtility.SetDirty(td);
             AssetDatabase.SaveAssets();
@@ -57,7 +57,7 @@ namespace Define.EditorTools
             EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
 
             EditorUtility.DisplayDialog("Tamam",
-                "Terrain sifirlandi.\n- size: 30x3x30\n- heights: 1.0 (flat tepe)\n- pos.y: -2.95\n- yuzey y: 0.05", "Tamam");
+                "Terrain sifirlandi.\n- size: 30x250x30\n- heights: 1.0 (flat tepe)\n- pos.y: -249.95\n- yuzey y: 0.05\n- max kazma: 250m", "Tamam");
         }
     }
 }

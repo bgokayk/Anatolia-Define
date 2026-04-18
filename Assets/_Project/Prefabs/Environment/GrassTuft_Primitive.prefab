@@ -26,8 +26,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2707937317761168306}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.0132700065, y: 0.74203074, z: 0.097563766, w: 0.66309553}
-  m_LocalPosition: {x: -0.0051468853, y: 0.2, z: 0.04973439}
+  m_LocalRotation: {x: 0.03402198, y: 0.7512559, z: 0.00079913257, w: 0.65913314}
+  m_LocalPosition: {x: -0.0065605426, y: 0.2, z: 0.049567726}
   m_LocalScale: {x: 0.05, y: 0.4, z: 0.05}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -116,8 +116,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4867432173917764959}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.06083382, y: 0.98583895, z: -0.07733027, w: -0.13579729}
-  m_LocalPosition: {x: -0.04800358, y: 0.2, z: -0.013987715}
+  m_LocalRotation: {x: 0.0678023, y: 0.99304056, z: 0.011981454, w: -0.09554989}
+  m_LocalPosition: {x: -0.049105845, y: 0.2, z: -0.009413614}
   m_LocalScale: {x: 0.05, y: 0.4, z: 0.05}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -241,8 +241,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8124721290115282227}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.07077826, y: 0.63093007, z: 0.023428148, w: -0.7722492}
-  m_LocalPosition: {x: 0.00972274, y: 0.2, z: -0.049045574}
+  m_LocalRotation: {x: 0.046136577, y: 0.810803, z: 0.067006454, w: -0.579638}
+  m_LocalPosition: {x: -0.016166935, y: 0.2, z: -0.047314163}
   m_LocalScale: {x: 0.05, y: 0.4, z: 0.05}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -331,8 +331,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8237927808907297661}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.014703516, y: -0.0074661337, z: -0.018474823, w: 0.99969333}
-  m_LocalPosition: {x: 0.04999401, y: 0.2, z: -0.0007738771}
+  m_LocalRotation: {x: 0.005658844, y: -0.059480783, z: -0.035456613, w: 0.9975835}
+  m_LocalPosition: {x: 0.049644243, y: 0.2, z: -0.0059539177}
   m_LocalScale: {x: 0.05, y: 0.4, z: 0.05}
   m_ConstrainProportionsScale: 0
   m_Children: []
