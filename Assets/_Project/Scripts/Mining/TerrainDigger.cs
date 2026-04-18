@@ -17,7 +17,12 @@ namespace Define.Mining
         [Header("Dig Brush")]
         [SerializeField] private float brushRadius = 2f;          // world units
         [SerializeField] private float digDepthPerHit = 0.3f;     // heightmap unit (0..1)
-        [SerializeField] private float maxDigDepth = 0.35f;       // normalized heightmap, 0=en derin, 1=yuzey
+        [SerializeField] private float maxDigDepth = 0.95f;       // normalized heightmap, 0=en derin, 1=yuzey
+
+        [Header("Init")]
+        [SerializeField] private bool flattenOnStart = true;
+        [SerializeField] private float initialHeight = 1f;         // 1 = yuzey tam yukarida (kazilacak zemin)
+        [SerializeField] private float forcedSizeY = 3f;           // m, tam derinlik
 
         [Header("Layer painting")]
         [SerializeField] private bool paintLayersOnDig = true;
@@ -43,7 +48,23 @@ namespace Define.Mining
             alphaRes = terrainData.alphamapResolution;
             terrainSize = terrainData.size;
             terrainWorldOrigin = terrain.transform.position;
-            baseHeight = 1f; // heightmap normalize; basla yuksek, kaz asagi
+            baseHeight = initialHeight;
+        }
+
+        void Start()
+        {
+            if (flattenOnStart && terrainData != null)
+            {
+                terrainData.size = new Vector3(terrainSize.x, forcedSizeY, terrainSize.z);
+                terrainSize = terrainData.size;
+
+                int hr = hmRes;
+                float[,] flat = new float[hr, hr];
+                for (int i = 0; i < hr; i++)
+                    for (int j = 0; j < hr; j++)
+                        flat[i, j] = initialHeight;
+                terrainData.SetHeights(0, 0, flat);
+            }
         }
 
         /// <summary>World pozisyonundan brush uygula. Returns: kaz edilen hacim (m^3 yaklasik).</summary>
@@ -81,7 +102,8 @@ namespace Define.Mining
                     float falloff = Mathf.Exp(-distN * distN * 3f); // Gaussian
                     float delta = digDepthPerHit * falloff;
                     float newY = heights[iz, ix] - delta / Mathf.Max(0.001f, terrainSize.y); // normalize
-                    if (newY < 1f - maxDigDepth) newY = 1f - maxDigDepth;
+                    float minHeight = Mathf.Max(0f, initialHeight - maxDigDepth);
+                    if (newY < minHeight) newY = minHeight;
                     float actual = heights[iz, ix] - newY;
                     heights[iz, ix] = newY;
                     totalDugNormalized += actual;

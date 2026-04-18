@@ -90,7 +90,27 @@ namespace Define.Mining
 
             if (playerCamera == null) return;
             Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
-            if (!Physics.Raycast(ray, out RaycastHit hit, hitRange, hitMask)) return;
+            // RaycastAll — TerrainDigger olan varsa onu sec, yoksa en yakin
+            RaycastHit[] allHits = Physics.RaycastAll(ray, hitRange, hitMask);
+            if (allHits == null || allHits.Length == 0)
+            {
+                Debug.Log($"[Dig] Raycast hicbir sey bulamadi (range={hitRange})");
+                return;
+            }
+            RaycastHit hit = allHits[0];
+            float minDist = float.MaxValue;
+            foreach (var h in allHits)
+            {
+                if (h.collider.GetComponentInParent<TerrainDigger>() != null)
+                {
+                    if (h.distance < minDist) { minDist = h.distance; hit = h; }
+                }
+            }
+            if (minDist == float.MaxValue)
+            {
+                foreach (var h in allHits) if (h.distance < minDist) { minDist = h.distance; hit = h; }
+            }
+            Debug.Log($"[Dig] Hit: {hit.collider.name} (type={hit.collider.GetType().Name}) pos={hit.point}");
 
             // Brush varsa loot hedef
             if (CurrentTool is Brush b)
@@ -105,8 +125,10 @@ namespace Define.Mining
 
             // Pickaxe/Shovel: once TerrainDigger var mi kontrol et
             var terrainDigger = hit.collider.GetComponent<TerrainDigger>();
+            if (terrainDigger == null) terrainDigger = hit.collider.GetComponentInParent<TerrainDigger>();
             if (terrainDigger != null)
             {
+                Debug.Log($"[Dig] TerrainDigger bulundu, DigAtWorld cagiriliyor. Enerji={stats?.Energy:F1}");
                 if (stats != null)
                 {
                     if (stats.Energy < CurrentTool.EnergyCost) { OnTooTired?.Invoke(); return; }

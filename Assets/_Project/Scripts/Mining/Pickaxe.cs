@@ -8,7 +8,7 @@ namespace Define.Mining
         public override string DisplayName => "Kazma";
         public override string Icon => "[P]";
         public override int Damage => 1;
-        public override float Cooldown => 0.4f;
-        public override float EnergyCost => 2f;
+        public override float Cooldown => 0.15f;
+        public override float EnergyCost => 0.3f;
     }
 }
