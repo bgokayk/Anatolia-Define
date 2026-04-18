@@ -103,7 +103,23 @@ namespace Define.Mining
                 return;
             }
 
-            // Pickaxe/Shovel: blok hedef
+            // Pickaxe/Shovel: once TerrainDigger var mi kontrol et
+            var terrainDigger = hit.collider.GetComponent<TerrainDigger>();
+            if (terrainDigger != null)
+            {
+                if (stats != null)
+                {
+                    if (stats.Energy < CurrentTool.EnergyCost) { OnTooTired?.Invoke(); return; }
+                    stats.DrainEnergy(CurrentTool.EnergyCost);
+                }
+                terrainDigger.HandleExternalHit(hit);
+                lastHitTime = Time.time;
+                StartShake();
+                SpawnDirtPuff(hit.point, hit.normal);
+                return;
+            }
+
+            // Fallback: eski voxel block sistemi
             var block = hit.collider.GetComponent<VoxelBlock>();
             if (block == null) return;
             if (!CurrentTool.CanAffect(block)) return;
@@ -124,6 +140,31 @@ namespace Define.Mining
             if (playerCamera == null) return;
             shakeOriginLocal = playerCamera.transform.localPosition;
             shakeTimer = cameraShakeDuration;
+        }
+
+        void SpawnDirtPuff(Vector3 position, Vector3 normal)
+        {
+            for (int i = 0; i < 5; i++)
+            {
+                var chunk = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                chunk.name = "DigPuff";
+                chunk.transform.position = position + normal * 0.1f;
+                chunk.transform.localScale = Vector3.one * UnityEngine.Random.Range(0.08f, 0.15f);
+                chunk.transform.rotation = UnityEngine.Random.rotation;
+                Destroy(chunk.GetComponent<Collider>());
+                var r = chunk.GetComponent<Renderer>();
+                if (r != null)
+                {
+                    var m = new Material(r.sharedMaterial);
+                    m.color = new Color(0.55f, 0.38f, 0.25f) * UnityEngine.Random.Range(0.85f, 1.1f);
+                    r.material = m;
+                }
+                var rb = chunk.AddComponent<Rigidbody>();
+                rb.mass = 0.08f;
+                rb.AddForce((Vector3.up + UnityEngine.Random.insideUnitSphere * 0.8f).normalized * 2.5f, ForceMode.Impulse);
+                rb.AddTorque(UnityEngine.Random.insideUnitSphere * 2f, ForceMode.Impulse);
+                Destroy(chunk, 1.0f);
+            }
         }
 
         void TickShake()
