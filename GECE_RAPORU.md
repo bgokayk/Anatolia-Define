@@ -1,4 +1,46 @@
-# Gece Raporu — 18 Nisan 2026, 04:04 → 04:40 (GMT+3)
+# Gece Raporu v2 — 18 Nisan 2026, 23:20 → 23:45 (GMT+3)
+
+Ek autonomous sprint. 5 bölüm + env scatter + market detay + karavan + digzone detay.
+
+## v2 Özet
+
+- [x] **BÖLÜM 1 — HUD Redesign** ✓ tam (StatBarUI + yeni HUDController + HUDBuilder)
+- [x] **BÖLÜM 2 — Environment** ✓ tam (14 dağ silueti, 178 vegetation prop, post-processing volume, fog, lighting)
+- [x] **BÖLÜM 3 — Market Detay** ✓ tam (giriş tabelası, L-kasa, 6 raf x 3 kat x 5 slot = 90 slot, 2 tente + 3 masa, DEPO kapısı + karton yığını)
+- [x] **BÖLÜM 4 — Karavan** ✓ tam (dış detay: pencere/anten/baca/basamak/şemsiye/dükkan tezgahı; iç sahne: CaravanInterior.unity; CaravanDoor.cs)
+- [x] **BÖLÜM 5 — DigZone Detay** ✓ tam (2 tente, 3 merdiven, 2 kazı arabası, sandık yığını, eser masası, GİRİLMEZ tabelası, 2 gece lambası)
+
+### v2 Yeni dosyalar
+- `Scripts/UI/StatBarUI.cs`
+- `Scripts/UI/HUDController.cs` (baştan yazıldı)
+- `Scripts/Editor/HUDBuilder.cs` (baştan yazıldı)
+- `Scripts/Editor/EnvironmentScatterer.cs`
+- `Scripts/Editor/MarketBuilder.cs`
+- `Scripts/Editor/CaravanBuilder.cs`
+- `Scripts/Editor/DigZoneDetailer.cs`
+- `Scripts/Shop/ShelfSystem.cs`
+- `Scripts/Mining/DigSiteLamp.cs`
+- `Scripts/Player/CaravanDoor.cs`
+- `Scenes/CaravanInterior.unity`
+
+### v2 Menüler
+- `Define → UI → Build HUD`
+- `Define → Scene → Scatter Environment`
+- `Define → Scene → Build Market`
+- `Define → Scene → Enhance Caravan Exterior`
+- `Define → Scene → Build Caravan Interior Scene`
+- `Define → Scene → Detail Dig Zone`
+
+### v2 Bilinen eksikler / yarım
+- **Skybox HDRI custom materyal** — script yazıldı ama Unity otomatik atamadı (HDRI kullanımı için HDRI cubemap shape manuel ayarlanmalı). Fog + ambient + procedural skybox çalışıyor.
+- **Crosshair** — düz beyaz solid square (artı işareti texture yok). Sonra + ikon texture eklenecek.
+- **Turkish karakter font atlas** — TMP default font (Liberation SDF) Ğ/Ş/İ/Ç/Ö/Ü destekliyor ama atlas güncellenmemiş olabilir. Window → TextMeshPro → Font Asset Creator'dan regenerate edilebilir.
+- **Occlusion culling bake** — manuel bake gerekir (Window → Rendering → Occlusion Culling). Otomatik yapmadım.
+- **CaravanInterior build settings'e eklenmedi** — sabah File → Build Settings → Scenes in Build'e eklenmeli yoksa SceneManager.LoadScene hata verir.
+
+---
+
+# Gece Raporu v1 — 18 Nisan 2026, 04:04 → 04:40 (GMT+3)
 
 Merhaba. Autonomous mode'da çalıştım. Prompt'taki 10 görevi sırasıyla yürüttüm, bir kısmını MCP bağlantı kopması nedeniyle **Editor script'ine** taşıdım — sabah Unity menüsünden tek tıkla kurulacak.
 
