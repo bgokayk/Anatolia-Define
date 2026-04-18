@@ -2,6 +2,7 @@
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 using TMPro;
 using Define.UI;
@@ -29,10 +30,10 @@ namespace Define.EditorTools
                 Object.DestroyImmediate(existing);
             }
 
-            // EventSystem
+            // EventSystem (New Input System uyumlu)
             if (Object.FindFirstObjectByType<EventSystem>() == null)
             {
-                var es = new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
+                var es = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
                 Undo.RegisterCreatedObjectUndo(es, "Create EventSystem");
             }
 
