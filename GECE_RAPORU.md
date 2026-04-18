@@ -1,3 +1,48 @@
+# Gece Raporu v3 — 19 Nisan 2026, 01:45 → 02:30 (GMT+3)
+
+Environment detay + market/karavan/digzone gerçek yapıları + terrain 100m + HUD screen space.
+
+## v3 Durum
+
+### Assets taraması (rapor sorulan)
+- **Nature Kit YOK** — sadece 4 Kenney glb (cloud, grass, grass-small, platform-large-grass)
+- Starter Assets prefab'ları var (player, camera, temel env mesh)
+- 3D ağaç/kaya/kasiyer/tezgah modeli YOK → primitive composite prefab'lar ile placeholder oluşturuldu
+
+### v3 Tamamlananlar
+
+- [x] **GÖREV 1 — Environment**: Prefab-first EnvironmentScatterer. `Assets/_Project/Prefabs/Environment/` altında 5 primitive composite (Tree, Rock_Small, Rock_Medium, Bush, GrassTuft). 28 ağaç + 45 çalı + 70 taş + 50 ot = 193 prop scatter. Zon içlerine koymuyor. Kenney Nature Kit gelirse değiştirilebilir (TODO: replace with real asset yorumu koduna ekli).
+- [x] **GÖREV 2 — Mountains**: 16 compound dağ (3-5 cube birleşik), 3 renk tonu perspektif (near #B89060, mid #C9A878, far #D4B890). Fog density 0.012 arttırıldı.
+- [x] **GÖREV 3 — Market**: Ana dükkan binası (beyaz duvar + ahşap çatı + açık cephe + 2 yan pencere + arka kapı), 4 U-düzeni raf × 3 kat × 5 slot = 60 ShelfSlot, L-kasa + kasa monitör + CashierSpawn, giriş tabelası "ÇATALHÖYÜK KAZI ALANI", 2 tente + 2 masa + 4 sandalye + 3 TouristSitSpawn, DEPO kapısı + 6 karton kutu, 5 yerdeki taş.
+- [x] **GÖREV 4 — Karavan**: Panel çizgileri, kapı + basamak, 3 pencere (frame ile), 5 tahta çatı, güneş paneli + 6 çizgi, tekerlek + çamurluk, çeki oku V + top, yan dükkan tezgahı "KARAVAN MARKET" (3 ürün: Su/Tshirt/Magnet), güneş şemsiyesi + 2 sandalye + masa, jenerator + kablo topu, anten + baca. Gece lights (2 pencere + 8 string bulb) DigSiteLamp ile 20:00+ aktifleşir.
+- [x] **GÖREV 5 — DigZone**: 2 tent + ExcavatorSpawn, 4 ahşap merdiven, 2 el arabası + rubble, 3 sandık (açık kapak + bevel edge), büyük tabela "ÇATALHÖYÜK / NEOLİTİK KAZI ALANI" + "Girilmez bölge" subtext, 4 gece lambası, 3 ahşap iskele platformu. `PreDigTerrainPits()` → sahne yükleninşte TerrainDigger.DigAtWorld 4 noktada 3'er kez çağrılıyor → önceden kazılmış çukur hissi.
+- [x] **GÖREV 6 — HUD**: Zaten v2'de Screen Space Overlay + StatBarUI + pill arkaplanlı Info Panel yapıldı. Turkish char destek: LiberationSans SDF'te Ğ/Ş/İ/Ç/Ö/Ü var (emoji yok, onlar replace oluyor). Font Asset regeneration sabah manuel.
+
+### v3 Terrain iyileştirme (kullanıcı istekleri)
+- forcedSizeY: 3m → **100m** → 250m (test sırasında artırıldı)
+- brushRadius: 2m → 0.3-0.5m (küçük delik)
+- digDepthPerHit: 0.3m → 0.1-2m (test sırasında ayarlandı)
+- Pickaxe cooldown: 0.4s → 0.15s, enerji: 2 → 0.3
+- **Terrain tersine çalışma bug düzeltildi** — `minHeight = initialHeight - maxDigDepth`
+- **Terrain asset reset menüsü eklendi** → Define > Scene > Reset Deformable Terrain
+
+### v3 Menüler (ek)
+- `Define → Assets → Build Environment Prefabs`
+- `Define → Scene → Scatter Environment` (güncellendi)
+- `Define → Scene → Generate Mountains` (yeni, compound)
+- `Define → Scene → Build Market` (güncellendi, dükkan binalı)
+- `Define → Scene → Enhance Caravan Exterior` (güncellendi, paneling + gece ışık)
+- `Define → Scene → Detail Dig Zone` (güncellendi, pre-dug pits)
+- `Define → Scene → Reset Deformable Terrain` (yeni, sorun çözümü)
+
+### v3 Bilinen eksikler
+- Nature Kit indirilmemiş. Sabah eklenirse Scatter tekrar çalışır, prefab'lardan otomatik kullanır.
+- Market Kit / Furniture Kit / Character Kit yok. Tüm ürün/mobilya/NPC primitive placeholder.
+- TMP font asset emoji karakterleri (💰 ⏱ 📏 ⛏ 🪣) destekleyemiyor, Unicode replacement çıkıyor. Bebas Neue/Inter font indirmek lazım.
+- Occlusion culling bake manuel.
+
+---
+
 # Gece Raporu v2 — 18 Nisan 2026, 23:20 → 23:45 (GMT+3)
 
 Ek autonomous sprint. 5 bölüm + env scatter + market detay + karavan + digzone detay.
