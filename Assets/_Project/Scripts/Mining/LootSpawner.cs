@@ -5,80 +5,87 @@ using Define.Core.Data;
 namespace Define.Mining
 {
     /// <summary>
-    /// Kazidan cikan esya spawn'lari icin basit singleton.
-    /// possibleLoot listesinden agirlikli rastgele secer, PickupItem prefabi spawn eder.
-    /// Eger pickupPrefab atanmamissa primitive cube uzerine item ikonu yapistirir (placeholder).
+    /// Katmana gore drop table. Block kirildigi zaman cagirir: SpawnForLayer(pos, layer).
     /// </summary>
     public class LootSpawner : MonoBehaviour
     {
         public static LootSpawner Instance { get; private set; }
 
-        [Header("Loot")]
-        [SerializeField] private List<ArtifactData> possibleLoot = new List<ArtifactData>();
-        [Range(0f, 1f)]
-        [SerializeField] private float baseDropChance = 0.25f;
+        [System.Serializable]
+        public class LayerLoot
+        {
+            public BlockLayer layer;
+            [Range(0f, 1f)] public float dropChance = 0.3f;
+            public List<ArtifactData> possibleArtifacts = new List<ArtifactData>();
+        }
 
-        [Header("Pickup")]
-        [SerializeField] private GameObject pickupPrefab; // opsiyonel — yoksa placeholder
+        [Header("Loot Tables")]
+        [SerializeField] private List<LayerLoot> tables = new List<LayerLoot>();
+
+        [Header("Pickup Prefab")]
+        [SerializeField] private GameObject lootPickupPrefab;   // Opsiyonel. Yoksa runtime cube
 
         void Awake()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
+            if (Instance != null && Instance != this) { Destroy(gameObject); return; }
             Instance = this;
         }
 
-        /// <summary>Rastgele agirlikli loot drop.</summary>
-        public void SpawnLootAt(Vector3 position)
+        public void SpawnForLayer(Vector3 position, BlockLayer layer)
         {
-            if (Random.value > baseDropChance) return;
-            if (possibleLoot == null || possibleLoot.Count == 0) return;
+            var table = GetTable(layer);
+            if (table == null) return;
+            if (Random.value > table.dropChance) return;
+            if (table.possibleArtifacts == null || table.possibleArtifacts.Count == 0) return;
 
-            var chosen = WeightedPick(possibleLoot);
-            if (chosen != null) SpawnSpecificLootAt(position, chosen);
+            var artifact = WeightedPick(table.possibleArtifacts);
+            if (artifact == null) return;
+
+            SpawnPickup(position, artifact);
         }
 
-        public void SpawnSpecificLootAt(Vector3 position, ItemData item)
+        public void SpawnPickup(Vector3 position, ArtifactData artifact)
         {
-            if (item == null) return;
             GameObject go;
-            if (pickupPrefab != null)
+            if (lootPickupPrefab != null)
             {
-                go = Instantiate(pickupPrefab, position, Quaternion.identity);
+                go = Instantiate(lootPickupPrefab, position, Quaternion.identity);
             }
             else
             {
                 go = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 go.transform.position = position;
-                go.transform.localScale = Vector3.one * 0.25f;
-                var rend = go.GetComponent<Renderer>();
-                if (rend != null)
+                go.transform.localScale = Vector3.one * 0.28f;
+                var r = go.GetComponent<Renderer>();
+                if (r != null)
                 {
-                    var mat = new Material(rend.sharedMaterial);
-                    mat.color = new Color(0.9f, 0.78f, 0.3f); // altin-sari loot rengi
-                    rend.material = mat;
+                    var mat = new Material(r.sharedMaterial);
+                    mat.color = RarityColor(artifact.rarity);
+                    r.material = mat;
                 }
                 var rb = go.AddComponent<Rigidbody>();
                 rb.mass = 0.2f;
+                rb.AddForce(Vector3.up * 2f + Random.insideUnitSphere * 0.5f, ForceMode.Impulse);
             }
-            go.name = $"Pickup_{item.displayName}";
 
-            var pickup = go.GetComponent<PickupItem>();
-            if (pickup == null) pickup = go.AddComponent<PickupItem>();
-            pickup.SetItem(item, 1);
+            go.name = $"Loot_{artifact.displayName}";
+            var pickup = go.GetComponent<LootPickup>();
+            if (pickup == null) pickup = go.AddComponent<LootPickup>();
+            pickup.Initialize(artifact);
+        }
+
+        private LayerLoot GetTable(BlockLayer l)
+        {
+            foreach (var t in tables) if (t.layer == l) return t;
+            return null;
         }
 
         private static ArtifactData WeightedPick(List<ArtifactData> list)
         {
             float total = 0f;
             foreach (var a in list) if (a != null) total += Mathf.Max(0.001f, a.dropWeight);
-            if (total <= 0f) return null;
-
-            float r = Random.value * total;
-            float acc = 0f;
+            if (total <= 0f) return list[0];
+            float r = Random.value * total, acc = 0f;
             foreach (var a in list)
             {
                 if (a == null) continue;
@@ -86,6 +93,18 @@ namespace Define.Mining
                 if (r <= acc) return a;
             }
             return list[list.Count - 1];
+        }
+
+        public static Color RarityColor(ArtifactRarity r)
+        {
+            switch (r)
+            {
+                case ArtifactRarity.Common: return Color.white;
+                case ArtifactRarity.Uncommon: return new Color(0.6f, 1f, 0.6f);
+                case ArtifactRarity.Rare: return new Color(1f, 0.85f, 0.3f);     // altin
+                case ArtifactRarity.Legendary: return new Color(0.35f, 0.6f, 1f); // mavi
+            }
+            return Color.white;
         }
     }
 }

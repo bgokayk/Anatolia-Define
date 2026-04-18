@@ -16,6 +16,6 @@ MonoBehaviour:
   regionDescription: "Konya ovasinda bulunan neolitik k\xF6y yerlesimi. MO 7400 civari."
   sceneName: Catalhoyuk
   possibleFinds: []
-  keyArtifact: {fileID: 0}
+  keyArtifact: {fileID: 11400000, guid: a91293e2844156f4ea473f4b9457bb9a, type: 2}
   ambientTint: {r: 0.75, g: 0.85, b: 0.95, a: 1}
   thumbnail: {fileID: 0}

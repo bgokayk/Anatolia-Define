@@ -1,0 +1,143 @@
+using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using Define.Player;
+
+namespace Define.Mining
+{
+    /// <summary>
+    /// Oyuncunun alet degisimini ve kullanim girdisini yonetir.
+    /// 1=Kazma, 2=Kurek, 3=Firca. Mouse0=vur.
+    /// </summary>
+    [RequireComponent(typeof(PlayerStats))]
+    public class ToolManager : MonoBehaviour
+    {
+        [Header("Refs")]
+        [SerializeField] private Camera playerCamera;
+
+        [Header("Settings")]
+        [SerializeField] private float hitRange = 3f;
+        [SerializeField] private LayerMask hitMask = ~0;
+
+        [Header("Feedback")]
+        [SerializeField] private float cameraShakeAmount = 0.02f;
+        [SerializeField] private float cameraShakeDuration = 0.08f;
+
+        public DigTool CurrentTool { get; private set; }
+        public enum ToolSlot { Pickaxe, Shovel, Brush }
+        public ToolSlot CurrentSlot { get; private set; } = ToolSlot.Pickaxe;
+
+        public event Action<DigTool> OnToolChanged;
+        public event Action<VoxelBlock, bool> OnBlockHit; // (target, destroyed)
+        public event Action OnTooTired;
+
+        private readonly Pickaxe pickaxe = new Pickaxe();
+        private readonly Shovel shovel = new Shovel();
+        private readonly Brush brush = new Brush();
+
+        private float lastHitTime = -999f;
+        private PlayerStats stats;
+
+        private Vector3 shakeOriginLocal;
+        private float shakeTimer = 0f;
+
+        void Awake()
+        {
+            if (playerCamera == null) playerCamera = Camera.main;
+            stats = GetComponent<PlayerStats>();
+            SetTool(ToolSlot.Pickaxe);
+        }
+
+        void Update()
+        {
+            HandleSwitchInput();
+            HandleFireInput();
+            TickShake();
+        }
+
+        void HandleSwitchInput()
+        {
+            if (Keyboard.current == null) return;
+            if (Keyboard.current.digit1Key.wasPressedThisFrame) SetTool(ToolSlot.Pickaxe);
+            else if (Keyboard.current.digit2Key.wasPressedThisFrame) SetTool(ToolSlot.Shovel);
+            else if (Keyboard.current.digit3Key.wasPressedThisFrame) SetTool(ToolSlot.Brush);
+        }
+
+        public void SetTool(ToolSlot slot)
+        {
+            CurrentSlot = slot;
+            switch (slot)
+            {
+                case ToolSlot.Pickaxe: CurrentTool = pickaxe; break;
+                case ToolSlot.Shovel: CurrentTool = shovel; break;
+                case ToolSlot.Brush: CurrentTool = brush; break;
+            }
+            OnToolChanged?.Invoke(CurrentTool);
+        }
+
+        void HandleFireInput()
+        {
+            if (Mouse.current == null) return;
+            if (!Mouse.current.leftButton.isPressed) return;
+            if (CurrentTool == null) return;
+            if (Time.time - lastHitTime < CurrentTool.Cooldown) return;
+
+            if (stats != null && stats.Energy < CurrentTool.EnergyCost)
+            {
+                OnTooTired?.Invoke();
+                return;
+            }
+
+            if (playerCamera == null) return;
+            Ray ray = playerCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0));
+            if (!Physics.Raycast(ray, out RaycastHit hit, hitRange, hitMask)) return;
+
+            // Brush varsa loot hedef
+            if (CurrentTool is Brush b)
+            {
+                var loot = hit.collider.GetComponentInParent<LootPickup>();
+                if (loot != null && b.TryCleanLoot(loot, stats))
+                {
+                    lastHitTime = Time.time;
+                }
+                return;
+            }
+
+            // Pickaxe/Shovel: blok hedef
+            var block = hit.collider.GetComponent<VoxelBlock>();
+            if (block == null) return;
+            if (!CurrentTool.CanAffect(block)) return;
+
+            int hpBefore = block.CurrentHp;
+            bool ok = CurrentTool.TryHit(block, stats);
+            if (!ok) return;
+
+            lastHitTime = Time.time;
+            bool destroyed = block == null || block.CurrentHp <= 0;
+            OnBlockHit?.Invoke(block, destroyed);
+
+            StartShake();
+        }
+
+        void StartShake()
+        {
+            if (playerCamera == null) return;
+            shakeOriginLocal = playerCamera.transform.localPosition;
+            shakeTimer = cameraShakeDuration;
+        }
+
+        void TickShake()
+        {
+            if (shakeTimer <= 0f || playerCamera == null) return;
+            shakeTimer -= Time.deltaTime;
+            if (shakeTimer > 0f)
+            {
+                playerCamera.transform.localPosition = shakeOriginLocal + (Vector3)(UnityEngine.Random.insideUnitSphere * cameraShakeAmount);
+            }
+            else
+            {
+                playerCamera.transform.localPosition = shakeOriginLocal;
+            }
+        }
+    }
+}

@@ -192,7 +192,8 @@ namespace Define.EditorTools
                     if (blockMat != null)
                         cube.GetComponent<Renderer>().sharedMaterial = blockMat;
 
-                    cube.AddComponent<DiggableBlock>();
+                    // DiggableBlock kaldirildi — voxel sistemi artik VoxelTerrain tabanli.
+                    // Bu demo grid'i sadece gorsel placeholder.
                 }
             }
         }
